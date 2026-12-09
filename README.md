@@ -4,6 +4,9 @@
 - **Nama**: Fuzail Fazle Rabbi  
 - **NIM**: 20230801167  
 
+## Deskripsi Tugas
+Repositori ini dibuat untuk memenuhi **Tugas Besar Mata Kuliah CIE725 - Game Development**, yaitu membangun permainan **8-Puzzle** berbasis web menggunakan **Python** dan **NiceGUI** yang dilengkapi dengan algoritma pencarian solusi (**BFS** dan **A\* Search** sebagai algoritma Kecerdasan Buatan) serta pelacakan jumlah *problem solving* yang berhasil diselesaikan.
+
 Aplikasi **8-Puzzle AI Solver** berbasis web menggunakan **Python** dan **NiceGUI** dengan implementasi algoritma Kecerdasan Buatan (**A* Search**) serta **Breadth-First Search (BFS)**.
 
 ## Fitur Utama
