@@ -59,7 +59,7 @@ class PuzzleApp:
         if self.state == GOAL_STATE and not self.won:
             self.solved_count += 1
             self.won = True
-            ui.notify("Puzzle selesai.", type="positive")
+            ui.notify("Puzzle selesai!", type="positive")
 
     def shuffle(self) -> None:
         self.stop()
@@ -136,22 +136,22 @@ class PuzzleApp:
                 btn.text = ""
                 btn.props("color=grey-10 unelevated")
                 btn.classes(
-                    replace="w-24 h-24 rounded-xl bg-slate-950 border border-slate-800 cursor-default"
+                    replace="w-28 h-28 rounded-xl border-2 border-dashed border-slate-700 cursor-default opacity-50"
                 )
                 continue
 
             btn.text = str(val)
             correct = val == GOAL_STATE[i]
             movable = self._movable(i) and not self.animating
-            color = "emerald-7" if correct else ("blue-7" if movable else "blue-grey-8")
+            color = "teal-7" if correct else ("blue-7" if movable else "blue-grey-8")
             btn.props(f"color={color} unelevated")
             state_cls = (
-                "cursor-pointer hover:brightness-110 ring-1 ring-white/25"
+                "cursor-pointer hover:brightness-110 ring-2 ring-white/30"
                 if movable
                 else "cursor-default"
             )
             btn.classes(
-                replace=f"w-24 h-24 text-2xl font-bold rounded-xl transition-all duration-150 {state_cls}"
+                replace=f"w-28 h-28 text-4xl font-extrabold rounded-xl shadow-lg transition-all duration-150 {state_cls}"
             )
 
         if self.moves_lbl:
@@ -162,26 +162,28 @@ class PuzzleApp:
             if self.state == GOAL_STATE:
                 self.status_lbl.text = "Selesai"
                 self.status_lbl.classes(
-                    replace="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300"
+                    replace="text-xs font-semibold px-3 py-1 rounded-full bg-teal-600/25 text-teal-300 border border-teal-500/40"
                 )
             elif is_solvable(self.state):
                 self.status_lbl.text = "Solvable"
                 self.status_lbl.classes(
-                    replace="text-xs font-medium px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300"
+                    replace="text-xs font-semibold px-3 py-1 rounded-full bg-blue-600/25 text-blue-300 border border-blue-500/40"
                 )
             else:
                 self.status_lbl.text = "Unsolvable"
                 self.status_lbl.classes(
-                    replace="text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300"
+                    replace="text-xs font-semibold px-3 py-1 rounded-full bg-red-600/25 text-red-300 border border-red-500/40"
                 )
         if self.ai_lbl:
             if not self.last_result:
-                self.ai_lbl.text = "Belum ada eksekusi AI."
+                self.ai_lbl.text = "Tekan Solve (AI) untuk melihat jalur optimal & jumlah node."
             elif self.last_result.solved:
                 opt = max(0, len(self.last_result.path) - 1)
                 self.ai_lbl.text = (
-                    f"{self.last_result.algorithm} | {opt} langkah | "
-                    f"{self.last_result.nodes_explored} node | {self.last_result.elapsed_ms:.2f} ms"
+                    f"{self.last_result.algorithm}  |  "
+                    f"Optimal: {opt} langkah  |  "
+                    f"Node: {self.last_result.nodes_explored}  |  "
+                    f"{self.last_result.elapsed_ms:.2f} ms"
                 )
             else:
                 self.ai_lbl.text = "Solusi tidak ditemukan."
@@ -191,70 +193,86 @@ class PuzzleApp:
         ui.query("body").classes("bg-slate-950 text-slate-100")
         self.timer = ui.timer(0.25, self._tick, active=False)
 
-        with ui.column().classes("w-full min-h-screen items-center justify-center p-6 gap-6"):
+        with ui.column().classes("w-full min-h-screen items-center justify-center p-8 gap-8"):
             with ui.column().classes("items-center gap-1"):
-                ui.label("8-Puzzle AI Solver").classes("text-2xl font-bold tracking-tight text-white")
-                ui.label("A* Search & Breadth-First Search").classes("text-xs text-slate-400")
+                ui.label("8-Puzzle AI Solver").classes("text-3xl font-bold tracking-tight text-white")
+                ui.label("CIE725 Game Development — A* Search & Breadth-First Search").classes(
+                    "text-sm text-slate-400"
+                )
 
-            with ui.row().classes("gap-6 items-start flex-wrap justify-center"):
-                with ui.card().classes("p-5 bg-slate-900 border border-slate-800 rounded-2xl gap-3 items-center"):
+            with ui.row().classes("w-full max-w-4xl gap-8 items-stretch justify-center flex-wrap"):
+                # Left: Puzzle Board
+                with ui.card().classes(
+                    "p-6 bg-slate-900 border border-slate-800 rounded-2xl gap-4 items-center justify-between shadow-2xl"
+                ):
                     with ui.row().classes("w-full items-center justify-between"):
-                        ui.label("Papan 3×3").classes("text-xs font-semibold uppercase tracking-wider text-slate-400")
+                        ui.label("Papan 3×3").classes("text-sm font-semibold text-slate-300")
                         self.status_lbl = ui.label("Solvable")
 
-                    with ui.grid(columns=3).classes("gap-2 p-2.5 bg-slate-950 rounded-xl border border-slate-800"):
+                    with ui.grid(columns=3).classes("gap-3 p-4 bg-slate-950 rounded-2xl border border-slate-800"):
                         for i in range(9):
                             self.tiles.append(
                                 ui.button("", on_click=lambda _, idx=i: self.click_tile(idx))
                             )
 
-                with ui.card().classes("p-5 bg-slate-900 border border-slate-800 rounded-2xl w-80 gap-4"):
-                    ui.select(
-                        options=list(DIFFICULTIES.keys()),
-                        value=self.difficulty,
-                        label="Kesulitan",
-                        on_change=lambda e: setattr(self, "difficulty", e.value),
-                    ).props("outlined dense").classes("w-full")
-
-                    ui.select(
-                        options=ALGORITHMS,
-                        value=self.algorithm,
-                        label="Algoritma",
-                        on_change=lambda e: setattr(self, "algorithm", e.value),
-                    ).props("outlined dense").classes("w-full")
-
-                    ui.button("Solve (AI)", on_click=self.solve_ai, icon="smart_toy").props(
-                        "color=emerald-7 unelevated"
-                    ).classes("w-full font-semibold rounded-xl")
-
-                    with ui.grid(columns=2).classes("w-full gap-2"):
-                        ui.button("Shuffle", on_click=self.shuffle, icon="shuffle").props(
-                            "color=blue-7 unelevated"
-                        ).classes("rounded-xl")
-                        ui.button("Step", on_click=self.step_ai, icon="skip_next").props(
-                            "color=blue-grey-8 unelevated"
-                        ).classes("rounded-xl")
-                        ui.button("Stop", on_click=self.stop, icon="stop").props(
-                            "color=rose-7 outline"
-                        ).classes("rounded-xl")
-                        ui.button("Reset", on_click=self.reset, icon="restart_alt").props(
-                            "color=grey-5 outline"
-                        ).classes("rounded-xl")
-
-                    with ui.grid(columns=2).classes("w-full gap-2"):
-                        with ui.column().classes("p-3 bg-slate-950 border border-slate-800 rounded-xl gap-0"):
-                            ui.label("Solved").classes("text-xs text-slate-400")
-                            self.solved_lbl = ui.label("0").classes("text-lg font-bold text-emerald-400")
-                        with ui.column().classes("p-3 bg-slate-950 border border-slate-800 rounded-xl gap-0"):
-                            ui.label("Langkah").classes("text-xs text-slate-400")
-                            self.moves_lbl = ui.label("0").classes("text-lg font-bold text-blue-400")
-
-                    self.ai_lbl = ui.label().classes(
-                        "text-xs text-slate-300 bg-slate-950 border border-slate-800 p-2.5 rounded-xl w-full"
+                    ui.label("Hijau: posisi benar  •  Biru: bisa digeser").classes(
+                        "text-xs text-slate-400"
                     )
-                    ui.label("Ruang state solvable: 181.440 (9! / 2)").classes(
-                        "text-[11px] text-slate-500 text-center w-full"
-                    )
+
+                # Right: Controls & Stats
+                with ui.card().classes(
+                    "p-6 bg-slate-900 border border-slate-800 rounded-2xl w-96 gap-4 justify-between shadow-2xl"
+                ):
+                    with ui.column().classes("w-full gap-3"):
+                        ui.select(
+                            options=list(DIFFICULTIES.keys()),
+                            value=self.difficulty,
+                            label="Tingkat Kesulitan",
+                            on_change=lambda e: setattr(self, "difficulty", e.value),
+                        ).props("outlined dense").classes("w-full")
+
+                        ui.select(
+                            options=ALGORITHMS,
+                            value=self.algorithm,
+                            label="Algoritma Pencarian",
+                            on_change=lambda e: setattr(self, "algorithm", e.value),
+                        ).props("outlined dense").classes("w-full")
+
+                        ui.button("Solve dengan AI", on_click=self.solve_ai, icon="smart_toy").props(
+                            "color=positive unelevated no-caps"
+                        ).classes("w-full h-11 font-semibold rounded-xl text-base")
+
+                        with ui.grid(columns=2).classes("w-full gap-2.5"):
+                            ui.button("Shuffle", on_click=self.shuffle, icon="shuffle").props(
+                                "color=primary unelevated no-caps"
+                            ).classes("rounded-xl h-10")
+                            ui.button("Step", on_click=self.step_ai, icon="skip_next").props(
+                                "color=blue-grey-8 unelevated no-caps"
+                            ).classes("rounded-xl h-10")
+                            ui.button("Stop", on_click=self.stop, icon="stop").props(
+                                "color=negative outline no-caps"
+                            ).classes("rounded-xl h-10")
+                            ui.button("Reset", on_click=self.reset, icon="restart_alt").props(
+                                "color=grey-5 outline no-caps"
+                            ).classes("rounded-xl h-10")
+
+                    ui.separator().classes("bg-slate-800")
+
+                    with ui.column().classes("w-full gap-3"):
+                        with ui.grid(columns=2).classes("w-full gap-3"):
+                            with ui.column().classes("p-3.5 bg-slate-950 border border-slate-800 rounded-xl gap-0.5"):
+                                ui.label("Problem Solved").classes("text-xs text-slate-400")
+                                self.solved_lbl = ui.label("0").classes("text-2xl font-bold text-teal-400")
+                            with ui.column().classes("p-3.5 bg-slate-950 border border-slate-800 rounded-xl gap-0.5"):
+                                ui.label("Langkah").classes("text-xs text-slate-400")
+                                self.moves_lbl = ui.label("0").classes("text-2xl font-bold text-blue-400")
+
+                        self.ai_lbl = ui.label().classes(
+                            "text-xs text-slate-300 bg-slate-950 border border-slate-800 p-3 rounded-xl w-full leading-relaxed"
+                        )
+                        ui.label("Ruang state solvable: 181.440 kombinasi (9! / 2)").classes(
+                            "text-xs text-slate-500 text-center w-full"
+                        )
 
         self.refresh()
 
