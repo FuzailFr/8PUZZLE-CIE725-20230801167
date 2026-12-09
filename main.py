@@ -134,21 +134,23 @@ class PuzzleApp:
             val = self.state[i]
             if val == 0:
                 btn.text = ""
-                btn.props("color=grey-10 unelevated")
+                btn.props("unelevated")
+                btn.style("background-color: #020617 !important; color: transparent !important;")
                 btn.classes(
-                    replace="w-28 h-28 rounded-xl border-2 border-dashed border-slate-700 cursor-default opacity-50"
+                    replace="w-28 h-28 rounded-xl border-2 border-dashed border-slate-700 cursor-default"
                 )
                 continue
 
             btn.text = str(val)
             correct = val == GOAL_STATE[i]
             movable = self._movable(i) and not self.animating
-            color = "teal-7" if correct else ("blue-7" if movable else "blue-grey-8")
-            btn.props(f"color={color} unelevated")
+            bg = "#0f766e" if correct else ("#2563eb" if movable else "#334155")
+            btn.props("unelevated")
+            btn.style(f"background-color: {bg} !important; color: #ffffff !important;")
             state_cls = (
-                "cursor-pointer hover:brightness-110 ring-2 ring-white/30"
+                "cursor-pointer hover:brightness-110 ring-2 ring-white/40"
                 if movable
-                else "cursor-default"
+                else "cursor-default border border-white/10"
             )
             btn.classes(
                 replace=f"w-28 h-28 text-4xl font-extrabold rounded-xl shadow-lg transition-all duration-150 {state_cls}"
